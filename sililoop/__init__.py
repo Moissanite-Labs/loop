@@ -1,0 +1,112 @@
+"""sililoop: Reusable transformer loop-dynamics, Double-GS Riccati contraction, and ultrametric MoE-cache core."""
+
+from __future__ import annotations
+
+from .errors import (
+    CacheContractError,
+    ContractionError,
+    KirchhoffConservationError,
+    LoopTopologyError,
+    SililoopError,
+    SubspaceLeakError,
+)
+from .halting import (
+    EXIT_COS_MIN,
+    STEP_RATIO_MAX,
+    AdaptiveHaltConfig,
+    AdaptiveHaltDecision,
+    evaluate_norm_gated_halt,
+)
+from .loop_core import (
+    GEMMA4_L25_33_LOOP_SPEC,
+    LoopLayerDesc,
+    RankRLoopGate,
+    StaticLoopFrame,
+    ZeroKvLoopSpec,
+    build_gemma4_shared_kv_layers,
+    run_zero_kv_loop_passes,
+    validate_zero_kv_loop_topology,
+)
+from .loopcd import OutlierReport, detect_outlier_channels, loopcd_hidden_extrap
+from .moe_cache import (
+    Hyst2ClassLruCache,
+    KirchhoffReport,
+    RouterLookaheadResult,
+    WRouterLookahead,
+    crf_8tier_mult,
+    crf_decay_rate,
+    monna7,
+    monna_ball_idx,
+    monna_ultrametric_dist,
+    verify_kirchhoff_invariants,
+)
+from .riccati import (
+    PHI_INV,
+    RICCATI_RHO_MAX,
+    RiccatiDampResult,
+    basis_orthonormality_error,
+    g3_noise_amplification,
+    invert_8x8_woodbury,
+    measure_subspace_leak,
+    orthonormalize_double_gs,
+    project_out_keep_subspace_dgs,
+    riccati_cayley_damp,
+)
+from .tree_reduce import (
+    canonical_tree_rmsnorm,
+    canonical_tree_sum_block128,
+    f32,
+    f32_bits,
+    tree_reduce_128,
+)
+
+__all__ = [
+    "AdaptiveHaltConfig",
+    "AdaptiveHaltDecision",
+    "CacheContractError",
+    "ContractionError",
+    "EXIT_COS_MIN",
+    "GEMMA4_L25_33_LOOP_SPEC",
+    "Hyst2ClassLruCache",
+    "KirchhoffConservationError",
+    "KirchhoffReport",
+    "LoopLayerDesc",
+    "LoopTopologyError",
+    "OutlierReport",
+    "PHI_INV",
+    "RICCATI_RHO_MAX",
+    "RankRLoopGate",
+    "RiccatiDampResult",
+    "RouterLookaheadResult",
+    "STEP_RATIO_MAX",
+    "SililoopError",
+    "StaticLoopFrame",
+    "SubspaceLeakError",
+    "WRouterLookahead",
+    "ZeroKvLoopSpec",
+    "basis_orthonormality_error",
+    "build_gemma4_shared_kv_layers",
+    "canonical_tree_rmsnorm",
+    "canonical_tree_sum_block128",
+    "crf_8tier_mult",
+    "crf_decay_rate",
+    "detect_outlier_channels",
+    "evaluate_norm_gated_halt",
+    "f32",
+    "f32_bits",
+    "g3_noise_amplification",
+    "invert_8x8_woodbury",
+    "loopcd_hidden_extrap",
+    "measure_subspace_leak",
+    "monna7",
+    "monna_ball_idx",
+    "monna_ultrametric_dist",
+    "orthonormalize_double_gs",
+    "project_out_keep_subspace_dgs",
+    "riccati_cayley_damp",
+    "run_zero_kv_loop_passes",
+    "tree_reduce_128",
+    "validate_zero_kv_loop_topology",
+    "verify_kirchhoff_invariants",
+]
+__version__ = "0.1.0"
