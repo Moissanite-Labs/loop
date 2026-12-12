@@ -39,4 +39,4 @@ sililoop = "sililoop.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["sililoop*"]
+include = ["sililoop*", "exact_cert*"]

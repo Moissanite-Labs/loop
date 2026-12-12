@@ -79,7 +79,7 @@ GEMMA4_L25_33_LOOP_SPEC = ZeroKvLoopSpec(
 
 
 def build_gemma4_shared_kv_layers() -> list[LoopLayerDesc]:
-    """Construct canonical 35L Gemma-4 shared-KV descriptors (L15..34 read L13/L14)."""
+    """Construct canonical 35L shared-KV descriptors (L15..34 read L13/L14)."""
     layers: list[LoopLayerDesc] = []
     for l_idx in range(35):
         is_full = (l_idx % 5) == 4

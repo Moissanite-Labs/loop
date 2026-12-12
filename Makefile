@@ -51,3 +51,22 @@ clean:
 	      /tmp/sililoop_build/out_ob.json \
 	      /tmp/sililoop_build/out_werr.json
 	@rmdir /tmp/sililoop_build 2>/dev/null || true
+
+# The certificate suite builds in fresh temporary directories, including
+# the forced scalar fallback and the address/undefined behaviour checks.
+.PHONY: test-exact mutate-exact bench-exact
+
+test-exact:
+	@export CUDA_VISIBLE_DEVICES="" WEIGHTS=0 CC="$(CC)" ; \
+	tmp=$$(mktemp -d) ; trap 'rm -rf "$$tmp"' EXIT ; \
+	for mode in "-I -B" "-I -O -B" "-I -B -W error" "-I -O -B -W error" ; do \
+		$(PYTHON) $$mode tests/check_exact.py > "$$tmp/current" ; \
+		if [[ -f "$$tmp/first" ]] ; then cmp "$$tmp/first" "$$tmp/current" ; \
+		else cp "$$tmp/current" "$$tmp/first" ; fi ; \
+	done ; cat "$$tmp/first"
+
+mutate-exact:
+	CUDA_VISIBLE_DEVICES="" WEIGHTS=0 CC="$(CC)" $(PYTHON) -I -B -W error tests/mutate_exact.py
+
+bench-exact:
+	CUDA_VISIBLE_DEVICES="" WEIGHTS=0 CC="$(CC)" $(PYTHON) -I -B tests/check_exact.py --bench
