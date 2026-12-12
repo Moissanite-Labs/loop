@@ -63,7 +63,7 @@ def crf_8tier_mult(age_steps: int) -> float:
 
 @dataclasses.dataclass(frozen=True)
 class KirchhoffReport:
-    """Non-tautological physical slot conservation and VRAM span disjointness audit."""
+    """Non-tautological physical slot conservation and VRAM span disjointness check."""
 
     violations: int
     total_hot_slots: int
@@ -257,7 +257,7 @@ class Hyst2ClassLruCache:
             raise CacheContractError("BAD_EXPERT_ID", f"expert_id={eid} out of range")
         nt = max(1, int(n_tokens))
 
-        # Track baseline 1-hit LRU swaps for comparison
+        # Count baseline 1-hit LRU swaps for comparison
         blru = self._baseline_lru[l]
         if eid in blru:
             blru.remove(eid)

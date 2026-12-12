@@ -1,8 +1,8 @@
-# SiliLoop (`Moissanite-Labs/sililoop`)
+# SiliLoop
 
 **Reusable Transformer Loop-Dynamics, Contractive Double-GS Riccati Stability, Outlier-Guarded `LoopCD-Hidden`, and Ultrametric MoE-Cache Core.**
 
-`sililoop` extracts the reusable iterative-depth, trajectory-stabilization, and MoE hot/cold memory management operators into a standalone pure-Python + C++20/C11 header-only library — cleanly complementing [`Moissanite-Labs/holosphere`](https://github.com/Moissanite-Labs/holosphere) (which owns $SU(2) \cong S^3$ quaternion holonomy & Hopf geometry) without duplicating quantization or kernel-foundry repos.
+`sililoop` extracts the reusable iterative-depth, trajectory-stabilization, and MoE hot/cold memory management operators into a standalone Python library with C++20/C11 headers and an optional C11 verifier — cleanly complementing [the companion geometry library](https://github.com/Moissanite-Labs/holosphere) (which owns $SU(2) \cong S^3$ quaternion holonomy & Hopf geometry) without duplicating quantization or kernel-foundry repos.
 
 ---
 
@@ -75,6 +75,51 @@ kirchhoff = cache.verify_kirchhoff(fail_closed=True)
 ```
 
 ---
+
+## Exact loop and cache certificates
+
+Use `exact_cert` for decisions about specified rational operators, stored bases and routing trees.
+The original runtime keeps its floating-point guards. The certificate path accepts integers and
+`Fraction` values, with no numerical tolerance in the pivot decisions.
+
+```python
+from fractions import Fraction as F
+from exact_cert.linear import stein
+from exact_cert.cache import Ultrametric, ratios, two_slot_factor
+
+A = [[F(1, 2), 2], [0, F(1, 2)]]
+print(stein(A, [[1, 0], [0, 32]], F(1, 2)))  # accepted, last pivot exactly zero
+tree = Ultrametric.from_paths([(0, 0), (0, 1), (1, 0), (1, 1)])
+print(ratios(tree, [0, 2, 1, 0], 2))  # LRU 4/3, farthest eviction 1
+print(two_slot_factor(tree))  # uniform upper bound 2
+```
+
+[The analysis](WHY_ANALYSIS.md) derives the sharp diagonal metric and the two-slot
+paging bound, and describes the scope of each certificate. [Recorded examples](tests/exact_examples.json)
+are checked by exact recomputation. Run these commands from the repository root.
+
+```sh
+make test-exact     # isolated Python modes, optimized C, forced scalar and sanitizers
+make mutate-exact   # independent single edits to implementations and evidence
+make bench-exact    # median time and logical throughput of the projection stage
+sha256sum -c SHA256SUMS
+```
+
+The test harness sends only inputs to the C executable and compares its returned
+statuses and FP32 bytes. The mutation suite first checks each original implementation,
+then alters one site at a time in temporary copies. Discovery failures, compilation
+errors and timeouts abort the run. The benchmark alternates scalar and dispatched
+batches after warmup. It reports medians over 21 pairs and counts two input reads
+and one output write (12 logical bytes per lane). It excludes threshold computation.
+Repeated arrays can stay in cache, so this measures logical throughput.
+
+For native callers, compile `csrc/sililoop_exact_cert.c` with
+`-Iinclude -std=c11 -O3 -Wall -Wextra -Werror -ffp-contract=off` and include
+[`sililoop_exact_cert.h`](include/sililoop_exact_cert.h). The compiler must support
+signed `__int128` and checked arithmetic builtins. A positive verdict requires
+`status == SL_YES`. On `SL_OVERFLOW`, repeat the calculation in Python with
+arbitrary precision. Build without fast-math or global AVX flags so the runtime
+feature check can select the scalar path. The baseline header library still works independently.
 
 ## License
 
