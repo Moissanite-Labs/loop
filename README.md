@@ -1,4 +1,4 @@
-# SiliLoop (`Moissanite-Labs/sililoop`)
+# Loop (`Moissanite-Labs/loop`)
 
 **Reusable Transformer Loop-Dynamics, Contractive Double-GS Riccati Stability, Outlier-Guarded `LoopCD-Hidden`, and Ultrametric MoE-Cache Core.**
 
